@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wo sind Sancho &amp; Pepe?</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== Vorlagen für die Katzen-Bilder (werden mehrmals verwendet) ===== -->
+  <svg width="0" height="0" style="position: absolute">
+    <defs>
+      <!-- Katzenkopf, der hervorguckt -->
+      <g id="katzenkopf">
+        <!-- Ohren -->
+        <path d="M6 18 L9 3 L18 12 Z"/>
+        <path d="M34 18 L31 3 L22 12 Z"/>
+        <path d="M9 8 L10 5 L15 11 Z" fill="#e8a7a0"/>
+        <path d="M31 8 L30 5 L25 11 Z" fill="#e8a7a0"/>
+        <!-- Kopf -->
+        <ellipse cx="20" cy="23" rx="15" ry="13"/>
+        <!-- Tigerstreifen -->
+        <path d="M20 11 v6 M15 12 l1 5 M25 12 l-1 5" stroke="#3b3026" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M5 22 h5 M5 26 h5 M35 22 h-5 M35 26 h-5" stroke="#3b3026" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- Augen -->
+        <ellipse cx="14" cy="22" rx="3.2" ry="3.6" fill="#d9b94a"/>
+        <ellipse cx="26" cy="22" rx="3.2" ry="3.6" fill="#d9b94a"/>
+        <ellipse cx="14" cy="22.5" rx="1.2" ry="2.8" fill="#1d1a16"/>
+        <ellipse cx="26" cy="22.5" rx="1.2" ry="2.8" fill="#1d1a16"/>
+        <circle cx="15" cy="21" r=".8" fill="white"/>
+        <circle cx="27" cy="21" r=".8" fill="white"/>
+        <!-- Näschen -->
+        <path d="M18 28 h4 l-2 2.2 Z" fill="#d97b7b"/>
+        <!-- Pfötchen -->
+        <ellipse cx="27" cy="36" rx="5" ry="3"/>
+      </g>
+
+      <!-- Katze, die von der Seite gesehen davonrennt -->
+      <g id="katzeRennt">
+        <!-- Schwanz -->
+        <path d="M10 15 Q2 12 3 3 Q6 1 6.5 5 Q7 11 12 12 Z"/>
+        <!-- Beine, weit ausgestreckt -->
+        <path d="M17 19 L4 27 L6 30 L21 23 Z"/>
+        <path d="M35 19 L50 27 L48 30 L32 23 Z"/>
+        <!-- Körper und Kopf -->
+        <ellipse cx="26" cy="17" rx="16" ry="7.5"/>
+        <circle cx="45" cy="12" r="8"/>
+        <path d="M39 7 L40 -1 L45 5 Z"/>
+        <path d="M46 5 L52 -1 L52 9 Z"/>
+        <!-- Streifen und Auge -->
+        <path d="M20 11 l-2 7 M26 10 l-2 8 M32 11 l-2 7" stroke="#3b3026" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="48" cy="11" r="1.6" fill="#1d1a16"/>
+        <path d="M52 14 l1.5 1 l-1.5 1 Z" fill="#d97b7b"/>
+      </g>
+    </defs>
+  </svg>
+
+  <!-- ===== Kopfzeile ===== -->
+  <header>
+    <h1>🎄 Wo sind Sancho &amp; Pepe?</h1>
+    <div class="anzeige">
+      <span class="katzen-chip" id="chipSancho">
+        <svg viewBox="0 0 40 40"><use href="#katzenkopf" fill="#b08a5e"/></svg> Sancho
+      </span>
+      <span class="katzen-chip" id="chipPepe">
+        <svg viewBox="0 0 40 40"><use href="#katzenkopf" fill="#8c8170"/></svg> Pepe
+      </span>
+    </div>
+  </header>
+
+  <!-- ===== Die Karte ===== -->
+  <div class="karte" id="karte">
+    <!-- In der "Welt" liegen Bild, Katzen und Verstecke (script.js füllt sie) -->
+    <div class="welt" id="welt">
+      <img src="Karte-von-Schweden.jpg" alt="Illustrierte Karte von Schweden" draggable="false">
+    </div>
+
+    <!-- Zoom-Knöpfe wie bei Google Maps -->
+    <div class="steuerung">
+      <button id="plus" title="Hineinzoomen">+</button>
+      <button id="minus" title="Herauszoomen">−</button>
+      <button id="ganz" title="Ganze Karte">⌂</button>
+    </div>
+
+    <!-- Kurze Nachricht, z. B. "Pepe hat das Versteck gewechselt" -->
+    <div class="nachricht" id="nachricht"></div>
+
+    <!-- Fenster für die Kopfrechnung -->
+    <div class="rechnen" id="rechnen">
+      <div class="rechnen-box">
+        <h2>Versteckt sich hier jemand?</h2>
+        <div>Rechne schnell!</div>
+        <div class="aufgabe" id="aufgabe">?</div>
+        <input id="antwort" type="number" inputmode="numeric" autocomplete="off">
+        <button id="pruefen">OK</button>
+        <div class="zeitbalken" id="zeitbalken"><div></div></div>
+        <div class="meldung" id="meldung"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Startseite ===== -->
+  <div class="bildschirm" id="startseite">
+    <div class="bildschirm-box">
+      <h2>Wo sind Sancho &amp; Pepe?</h2>
+      <div class="katzen-gross">
+        <figure>
+          <svg viewBox="0 0 40 40"><use href="#katzenkopf" fill="#b08a5e"/></svg>
+          <figcaption>Sancho</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 40 40"><use href="#katzenkopf" fill="#8c8170"/></svg>
+          <figcaption>Pepe</figcaption>
+        </figure>
+      </div>
+      <p>
+        Sancho und Pepe haben sich irgendwo in Schweden versteckt!
+        Sie gucken nur ein kleines bisschen hinter einem Haus oder Baum hervor.
+      </p>
+      <p>
+        Zoome und schiebe die Karte herum. Klicke auf ein Versteck und rechne schnell –
+        sonst huschen die beiden davon!
+      </p>
+      <button class="gross-knopf" id="losKnopf">Los geht's! 🐾</button>
+    </div>
+  </div>
+
+  <!-- ===== Gewonnen ===== -->
+  <div class="bildschirm versteckt" id="gewonnen">
+    <div class="bildschirm-box">
+      <h2>Juhuu! 🎉</h2>
+      <div class="katzen-gross">
+        <figure>
+          <svg viewBox="0 0 40 40"><use href="#katzenkopf" fill="#b08a5e"/></svg>
+          <figcaption>Sancho</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 40 40"><use href="#katzenkopf" fill="#8c8170"/></svg>
+          <figcaption>Pepe</figcaption>
+        </figure>
+      </div>
+      <p>Du hast Sancho und Pepe gefunden!</p>
+      <p id="gewonnenText"></p>
+      <button class="gross-knopf" id="nochmalKnopf">Nochmal spielen</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

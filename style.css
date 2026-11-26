@@ -1,0 +1,414 @@
+/* style.css – das Aussehen des Spiels */
+
+body {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  background: #2b2d42;
+  color: #f4ede1;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ===== Kopfzeile ===== */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #b3261e;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  z-index: 5;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.anzeige {
+  display: flex;
+  gap: 8px;
+}
+
+.katzen-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px 3px 4px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.15);
+  opacity: 0.6;
+}
+
+.katzen-chip svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Gefundene Katze: Chip leuchtet */
+.katzen-chip.gefunden {
+  background: #f4ede1;
+  color: #b3261e;
+  opacity: 1;
+  font-weight: bold;
+}
+
+/* ===== Karte ===== */
+
+/* Das "Fenster", durch das man auf die Karte schaut */
+.karte {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  background: #2f3146;
+}
+
+.karte.zieht {
+  cursor: grabbing;
+}
+
+/* Die "Welt": wird verschoben und gezoomt */
+.welt {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1019px;
+  height: 2560px;
+  transform-origin: 0 0;
+}
+
+.welt img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Ein Versteck ist ein ausgeschnittenes Stück der Karte.
+   Das Bildstück wird in script.js mit background-position gesetzt. */
+.versteck {
+  position: absolute;
+  z-index: 2;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background-image: url("Karte-von-Schweden.jpg");
+  background-size: 1019px 2560px;
+  cursor: pointer;
+  /* wackelt um die untere Mitte herum, wie ein Baum im Wind */
+  transform-origin: 50% 100%;
+}
+
+.versteck:hover {
+  animation: wackeln 0.5s ease-in-out infinite;
+  filter: brightness(1.12) drop-shadow(0 0 2px #fff6c0);
+}
+
+@keyframes wackeln {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg) translateY(-1px); }
+  75% { transform: rotate(6deg) translateY(-1px); }
+}
+
+/* Katze, die hinter einem Versteck hervorguckt */
+.katze {
+  position: absolute;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  /* linker Teil wird abgeschnitten -> sieht aus, als wäre sie dahinter */
+  clip-path: inset(0 0 0 38%);
+}
+
+/* Gefundene Katze: ganz sichtbar, hüpft vor Freude */
+.katze.gefunden {
+  z-index: 3;
+  clip-path: none;
+  animation: huepfen 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes huepfen {
+  to { transform: translateY(-4px); }
+}
+
+/* ===== Zoom-Knöpfe ===== */
+.steuerung {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.steuerung button {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 8px;
+  background: #f4ede1;
+  color: #2b2d42;
+  font-size: 1.3rem;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* ===== Katze huscht über den Bildschirm ===== */
+.huschende-katze {
+  position: absolute;
+  /* über dem Rechen-Fenster, damit man das Wegrennen sofort sieht */
+  z-index: 7;
+  width: 90px;
+  height: 56px;
+  pointer-events: none;
+  animation: huschen 1.6s linear forwards;
+}
+
+/* von links nach rechts über das ganze Fenster */
+@keyframes huschen {
+  from { left: -100px; }
+  to { left: 100%; }
+}
+
+/* Die Katze hüpft beim Rennen ein bisschen auf und ab */
+.huschende-katze svg {
+  width: 100%;
+  height: 100%;
+  animation: rennen 0.25s ease-in-out infinite alternate;
+}
+
+@keyframes rennen {
+  to { transform: translateY(-8px); }
+}
+
+/* Nach links rennen: Bild spiegeln und Richtung umdrehen */
+.huschende-katze.nach-links {
+  animation-direction: reverse;
+}
+
+.huschende-katze.nach-links svg {
+  scale: -1 1;
+}
+
+/* ===== Kurze Nachricht ===== */
+.nachricht {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  z-index: 7;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: rgba(43, 45, 66, 0.92);
+  font-size: 1rem;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+.nachricht.sichtbar {
+  opacity: 1;
+}
+
+/* ===== Schnee ===== */
+.flocke {
+  position: absolute;
+  top: -12px;
+  z-index: 3;
+  color: white;
+  opacity: 0.8;
+  pointer-events: none;
+  animation: fallen linear infinite;
+}
+
+@keyframes fallen {
+  to { transform: translateY(110vh); }
+}
+
+/* ===== Rechen-Fenster ===== */
+.rechnen {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 20, 35, 0.45);
+  cursor: default;
+}
+
+.rechnen.offen {
+  display: flex;
+}
+
+.rechnen-box {
+  width: 270px;
+  padding: 18px 22px;
+  border: 4px solid #b3261e;
+  border-radius: 16px;
+  background: #f4ede1;
+  color: #2b2d42;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.rechnen-box h2 {
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+}
+
+.aufgabe {
+  margin: 8px 0;
+  font-size: 2rem;
+}
+
+.rechnen-box input {
+  width: 100px;
+  padding: 4px;
+  border: 2px solid #2b2d42;
+  border-radius: 8px;
+  font-size: 1.4rem;
+  text-align: center;
+}
+
+.rechnen-box button {
+  margin-left: 6px;
+  padding: 7px 12px;
+  border: none;
+  border-radius: 8px;
+  background: #b3261e;
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.zeitbalken {
+  height: 8px;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #ddd;
+}
+
+.zeitbalken div {
+  width: 100%;
+  height: 100%;
+  background: #3a7d44;
+}
+
+/* Die Dauer setzt script.js passend zur Zeit pro Aufgabe */
+.zeitbalken.laeuft div {
+  animation: ablaufen linear forwards;
+}
+
+@keyframes ablaufen {
+  to { width: 0; background: #b3261e; }
+}
+
+.meldung {
+  min-height: 1.3em;
+  margin-top: 8px;
+  font-weight: bold;
+}
+
+/* ===== Startseite und Gewonnen-Seite ===== */
+.bildschirm {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(43, 45, 66, 0.9);
+}
+
+.bildschirm.versteckt {
+  display: none;
+}
+
+.bildschirm-box {
+  max-width: 420px;
+  padding: 24px 28px;
+  border: 5px solid #b3261e;
+  border-radius: 20px;
+  background: #f4ede1;
+  color: #2b2d42;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.bildschirm-box h2 {
+  margin: 0;
+  color: #b3261e;
+  font-size: 1.7rem;
+}
+
+.katzen-gross {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 16px 0 6px;
+}
+
+.katzen-gross figure {
+  margin: 0;
+}
+
+.katzen-gross svg {
+  width: 110px;
+  height: 110px;
+  animation: huepfen 0.9s ease-in-out infinite alternate;
+}
+
+/* Die zweite Katze hüpft etwas später, das sieht lebendiger aus */
+.katzen-gross figure:nth-child(2) svg {
+  animation-delay: 0.45s;
+}
+
+.katzen-gross figcaption {
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.gross-knopf {
+  margin-top: 8px;
+  padding: 12px 26px;
+  border: none;
+  border-radius: 30px;
+  background: #b3261e;
+  color: white;
+  font-family: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.gross-knopf:hover {
+  background: #8f1d17;
+}
+
+/* ===== Kleine Bildschirme (Handy) ===== */
+@media (max-width: 480px) {
+  header h1 {
+    font-size: 1.05rem;
+  }
+
+  .katzen-gross svg {
+    width: 85px;
+    height: 85px;
+  }
+
+  .bildschirm-box {
+    padding: 18px 16px;
+  }
+}
